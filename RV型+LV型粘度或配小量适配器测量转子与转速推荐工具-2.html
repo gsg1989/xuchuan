@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>粘度测量转子与转速推荐工具</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-light: #3b82f6;
+            --primary-dark: #1d4ed8;
+            --secondary: #06b6d4;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --neutral: #1e293b;
+            --neutral-light: #64748b;
+            --background: #f8fafc;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+            color: var(--neutral);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.97);
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+        
+        header {
+            background: linear-gradient(to right, var(--primary-dark), var(--primary));
+            color: white;
+            padding: 30px 40px;
+            text-align: center;
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.92;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .logo {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 2.5rem;
+            color: var(--primary);
+            background: rgba(255, 255, 255, 0.9);
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .logo:hover {
+            transform: rotate(10deg);
+        }
+        
+        .main-content {
+            display: flex;
+            padding: 30px;
+            gap: 30px;
+        }
+        
+        .input-section {
+            flex: 1;
+            min-width: 350px;
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .input-section:hover {
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .results-section {
+            flex: 2;
+            min-width: 500px;
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .results-section:hover {
+            box-shadow: var(--shadow-lg);
+        }
+        
+        h2 {
+            color: var(--neutral);
+            margin-bottom: 22px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid var(--primary);
+            font-size: 1.7rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        h2 i {
+            color: var(--primary);
+        }
+        
+        .form-group {
+            margin-bottom: 28px;
+            position: relative;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--neutral);
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        label i {
+            color: var(--primary);
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1.1rem;
+            transition: var(--transition);
+            background: var(--background);
+        }
+        
+        input:focus, select:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+            background: white;
+        }
+
+        input.error, select.error {
+            border-color: var(--danger);
+        }
+
+        .error-message {
+            color: var(--danger);
+            font-size: 0.9rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+        
+        .range-inputs {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .range-inputs > div {
+            flex: 1;
+        }
+        
+        .btn {
+            background: linear-gradient(to right, var(--primary), var(--primary-light));
+            color: white;
+            border: none;
+            padding: 16px 30px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 600;
+            transition: var(--transition);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+            background: linear-gradient(to right, var(--primary-light), var(--primary));
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn.loading {
+            position: relative;
+            pointer-events: none;
+        }
+
+        .btn.loading i {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .result-box {
+            background: var(--background);
+            border-radius: 10px;
+            padding: 22px;
+            margin-bottom: 30px;
+            border-left: 5px solid var(--primary);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            transition: var(--transition);
+        }
+
+        .result-box:hover {
+            transform: translateX(5px);
+        }
+        
+        .result-title {
+            font-weight: 600;
+            color: var(--neutral);
+            margin-bottom: 12px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .result-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            padding-left: 30px;
+            transition: var(--transition);
+        }
+
+        .result-value.highlight {
+            color: var(--success);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        
+        .recommendations {
+            margin-top: 35px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 18px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        th, td {
+            padding: 16px 18px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+            transition: var(--transition);
+        }
+        
+        th {
+            background: linear-gradient(to bottom, var(--primary), var(--primary-dark));
+            color: white;
+            font-weight: 600;
+            font-size: 1.05rem;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f1f5f9;
+        }
+        
+        tr:hover {
+            background-color: #e6f7ff;
+            transform: scale(1.005);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .highlight {
+            background-color: #fff380 !important;
+            font-weight: 700;
+            box-shadow: 0 0 0 2px #ffe030;
+            position: relative;
+        }
+        
+        .highlight:after {
+            content: "✓";
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            color: var(--neutral);
+            font-size: 12px;
+            background: #fff380;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .viscosity-tables {
+            margin-top: 40px;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border);
+            overflow-x: auto;
+            scrollbar-width: thin;
+        }
+        
+        .tab {
+            padding: 12px 25px;
+            cursor: pointer;
+            font-weight: 600;
+            background: var(--background);
+            border-radius: 5px 5px 0 0;
+            margin-right: 5px;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        
+        .tab.active {
+            background: var(--primary);
+            color: white;
+            transform: translateY(2px);
+        }
+        
+        .tab:hover:not(.active) {
+            background: #e2e8f0;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .viscosity-table {
+            overflow-x: auto;
+            margin-bottom: 30px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px;
+            background: white;
+            box-shadow: var(--shadow);
+        }
+        
+        .viscosity-table h3 {
+            color: var(--neutral);
+            margin-bottom: 18px;
+            font-size: 1.4rem;
+            padding-left: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .instructions {
+            background: linear-gradient(to right, #dbeafe, #bfdbfe);
+            padding: 22px;
+            border-radius: 10px;
+            margin-top: 25px;
+            border-left: 4px solid var(--primary);
+            transition: var(--transition);
+        }
+
+        .instructions:hover {
+            box-shadow: var(--shadow);
+        }
+        
+        .instructions h3 {
+            color: var(--neutral);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .instructions ul {
+            padding-left: 30px;
+            line-height: 1.7;
+        }
+        
+        .instructions li {
+            margin-bottom: 12px;
+            position: relative;
+        }
+        
+        .instructions li:before {
+            content: "•";
+            color: var(--primary);
+            font-weight: bold;
+            position: absolute;
+            left: -20px;
+            top: 0;
+            font-size: 1.2rem;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: white;
+            background: rgba(0, 0, 0, 0.2);
+            margin-top: 20px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        footer:hover {
+            background: rgba(0, 0, 0, 0.25);
+        }
+        
+        .best-choice {
+            background-color: #dcfce7 !important;
+            border-left: 4px solid var(--success);
+        }
+        
+        .best-choice td:first-child {
+            font-weight: 700;
+            color: #059669;
+        }
+        
+        @media (max-width: 950px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .input-section, .results-section {
+                min-width: 100%;
+            }
+            
+            header {
+                padding: 25px 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .logo {
+                position: relative;
+                top: 0;
+                right: 0;
+                margin: 15px auto;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .range-inputs {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            th, td {
+                padding: 12px 8px;
+                font-size: 0.9rem;
+            }
+            
+            h1 {
+                font-size: 1.6rem;
+            }
+            
+            h2 {
+                font-size: 1.4rem;
+            }
+            
+            .tabs {
+                flex-wrap: wrap;
+            }
+            
+            .tab {
+                flex: 1;
+                text-align: center;
+                padding: 10px 5px;
+                font-size: 0.9rem;
+            }
+
+            .result-value {
+                font-size: 1.5rem;
+                padding-left: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-flask"></i>
+            </div>
+            <h1>粘度测量转子与转速推荐工具</h1>
+            <p class="subtitle">根据粘度值和扭力范围计算粘度量程，推荐最佳转子转速组合（支持LV型、RV型和LV型配小量适配器）</p>
+        </header>
+        
+        <div class="main-content">
+            <section class="input-section">
+                <h2><i class="fas fa-cog"></i> 参数输入</h2>
+                
+                <div class="form-group">
+                    <label for="viscosity"><i class="fas fa-vial"></i> 粘度值 (cP)</label>
+                    <input type="number" id="viscosity" placeholder="例如: 1000" value="1000" min="0">
+                    <div class="error-message" id="viscosityError">请输入有效的粘度值（大于0）</div>
+                </div>
+                
+                <div class="form-group">
+                    <label><i class="fas fa-tachometer-alt"></i> 扭力值范围 (%)</label>
+                    <div class="range-inputs">
+                        <div>
+                            <label for="torqueMin"><i class="fas fa-arrow-down"></i> 最小值</label>
+                            <input type="number" id="torqueMin" placeholder="例如: 60" value="60" step="0.1" min="0" max="100">
+                            <div class="error-message" id="torqueMinError">请输入0-100之间的数值</div>
+                        </div>
+                        <div>
+                            <label for="torqueMax"><i class="fas fa-arrow-up"></i> 最大值</label>
+                            <input type="number" id="torqueMax" placeholder="例如: 80" value="80" step="0.1" min="0" max="100">
+                            <div class="error-message" id="torqueMaxError">请输入0-100之间的数值</div>
+                        </div>
+                    </div>
+                    <div class="error-message" id="torqueRangeError">最小值必须小于最大值</div>
+                </div>
+                
+                <div class="form-group">
+                    <label><i class="fas fa-toolbox"></i> 粘度计类型</label>
+                    <select id="viscometerType">
+                        <option value="all">所有类型</option>
+                        <option value="lv">LV型粘度计</option>
+                        <option value="rv">RV型粘度计</option>
+                        <option value="lv_adapter">LV型配小量适配器</option>
+                    </select>
+                </div>
+                
+                <button id="calculateBtn" class="btn">
+                    <i class="fas fa-calculator"></i> 计算粘度量程并推荐
+                </button>
+                
+                <div class="instructions">
+                    <h3><i class="fas fa-info-circle"></i> 使用说明</h3>
+                    <ul>
+                        <li>输入待测样品的粘度值（单位：cP）</li>
+                        <li>设置仪器扭力值范围（推荐60-80%）</li>
+                        <li>选择要使用的粘度计类型</li>
+                        <li>系统将自动计算粘度量程范围</li>
+                        <li>表格中黄色高亮显示符合要求的转子-转速组合</li>
+                        <li>结果区域将显示推荐的最佳测量方案（绿色标记）</li>
+                        <li>在粘度计量程表中查看详细数据</li>
+                    </ul>
+                </div>
+            </section>
+            
+            <section class="results-section">
+                <h2><i class="fas fa-chart-line"></i> 计算结果与推荐</h2>
+                
+                <div class="result-box">
+                    <div class="result-title"><i class="fas fa-ruler-combined"></i> 计算出的粘度量程范围</div>
+                    <div id="rangeResult" class="result-value">1111.11 - 2000 cP</div>
+                </div>
+                
+                <div class="recommendations">
+                    <div class="result-title"><i class="fas fa-star"></i> 推荐转子与转速组合</div>
+                    <table id="recommendationTable">
+                        <thead>
+                            <tr>
+                                <th>粘度计类型</th>
+                                <th>转子</th>
+                                <th>转速 (RPM)</th>
+                                <th>粘度量程 (cP)</th>
+                                <th>扭矩 (%)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="best-choice">
+                                <td>LV型</td>
+                                <td>61</td>
+                                <td>4.0</td>
+                                <td>1500</td>
+                                <td>66.7</td>
+                            </tr>
+                            <tr>
+                                <td>LV型</td>
+                                <td>61</td>
+                                <td>5.0</td>
+                                <td>1200</td>
+                                <td>83.3</td>
+                            </tr>
+                            <tr>
+                                <td>LV型</td>
+                                <td>63</td>
+                                <td>60.0</td>
+                                <td>2000</td>
+                                <td>50.0</td>
+                            </tr>
+                            <tr>
+                                <td>RV型</td>
+                                <td>21</td>
+                                <td>50.0</td>
+                                <td>1000</td>
+                                <td>100.0</td>
+                            </tr>
+                            <tr>
+                                <td>RV型</td>
+                                <td>21</td>
+                                <td>60.0</td>
+                                <td>833</td>
+                                <td>120.0</td>
+                            </tr>
+                            <tr>
+                                <td>LV型配小量适配器</td>
+                                <td>34</td>
+                                <td>3.0</td>
+                                <td>20000</td>
+                                <td>5.0</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="viscosity-tables">
+                    <div class="tabs">
+                        <div class="tab active" data-tab="lv">LV型粘度计</div>
+                        <div class="tab" data-tab="rv">RV型粘度计</div>
+                        <div class="tab" data-tab="lv_adapter">LV型配小量适配器</div>
+                    </div>
+                    
+                    <div class="tab-content active" id="lvTable">
+                        <div class="viscosity-table">
+                            <h3><i class="fas fa-table"></i> LV型粘度计量程数据 (cP)</h3>
+                            <table id="lvViscosityTable">
+                                <thead>
+                                    <tr>
+                                        <th>转子</th>
+                                        <th>0.3</th>
+                                        <th>0.5</th>
+                                        <th>0.6</th>
+                                        <th>1.0</th>
+                                        <th>1.5</th>
+                                        <th>2.0</th>
+                                        <th>2.5</th>
+                                        <th>3.0</th>
+                                        <th>4.0</th>
+                                        <th>5.0</th>
+                                        <th>6.0</th>
+                                        <th>10.0</th>
+                                        <th>12.0</th>
+                                        <th>20.0</th>
+                                        <th>30.0</th>
+                                        <th>50.0</th>
+                                        <th>60.0</th>
+                                        <th>100.0</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>61</td>
+                                        <td>20000</td>
+                                        <td>12000</td>
+                                        <td>10000</td>
+                                        <td>6000</td>
+                                        <td>4000</td>
+                                        <td>3000</td>
+                                        <td>2400</td>
+                                        <td>2000</td>
+                                        <td>1500</td>
+                                        <td>1200</td>
+                                        <td>1000</td>
+                                        <td>600</td>
+                                        <td>500</td>
+                                        <td>300</td>
+                                        <td>200</td>
+                                        <td>120</td>
+                                        <td>100</td>
+                                        <td>60</td>
+                                    </tr>
+                                    <tr>
+                                        <td>62</td>
+                                        <td>100000</td>
+                                        <td>60000</td>
+                                        <td>50000</td>
+                                        <td>30000</td>
+                                        <td>20000</td>
+                                        <td>15000</td>
+                                        <td>12000</td>
+                                        <td>10000</td>
+                                        <td>7500</td>
+                                        <td>6000</td>
+                                        <td>5000</td>
+                                        <td>3000</td>
+                                        <td>2500</td>
+                                        <td>1500</td>
+                                        <td>1000</td>
+                                        <td>600</td>
+                                        <td>500</td>
+                                        <td>300</td>
+                                    </tr>
+                                    <tr>
+                                        <td>63</td>
+                                        <td>300000</td>
+                                        <td>240000</td>
+                                        <td>200000</td>
+                                        <td>120000</td>
+                                        <td>80000</td>
+                                        <td>60000</td>
+                                        <td>48000</td>
+                                        <td>40000</td>
+                                        <td>30000</td>
+                                        <td>24000</td>
+                                        <td>20000</td>
+                                        <td>12000</td>
+                                        <td>10000</td>
+                                        <td>6000</td>
+                                        <td>4000</td>
+                                        <td>2400</td>
+                                        <td>2000</td>
+                                        <td>1200</td>
+                                    </tr>
+                                    <tr>
+                                        <td>64</td>
+                                        <td>2000000</td>
+                                        <td>1200000</td>
+                                        <td>1000000</td>
+                                        <td>600000</td>
+                                        <td>400000</td>
+                                        <td>300000</td>
+                                        <td>240000</td>
+                                        <td>200000</td>
+                                        <td>150000</td>
+                                        <td>120000</td>
+                                        <td>100000</td>
+                                        <td>60000</td>
+                                        <td>50000</td>
+                                        <td>30000</td>
+                                        <td>20000</td>
+                                        <td>12000</td>
+                                        <td>10000</td>
+                                        <td>6000</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="rvTable">
+                        <div class="viscosity-table">
+                            <h3><i class="fas fa-table"></i> RV型粘度计量程数据 (cP)</h3>
+                            <table id="rvViscosityTable">
+                                <thead>
+                                    <tr>
+                                        <th>转子</th>
+                                        <th>0.3</th>
+                                        <th>0.5</th>
+                                        <th>0.6</th>
+                                        <th>1.0</th>
+                                        <th>1.5</th>
+                                        <th>2.0</th>
+                                        <th>2.5</th>
+                                        <th>3.0</th>
+                                        <th>4.0</th>
+                                        <th>5.0</th>
+                                        <th>6.0</th>
+                                        <th>10.0</th>
+                                        <th>12.0</th>
+                                        <th>20.0</th>
+                                        <th>30.0</th>
+                                        <th>50.0</th>
+                                        <th>60.0</th>
+                                        <th>100.0</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>21</td>
+                                        <td>166666</td>
+                                        <td>100000</td>
+                                        <td>83333</td>
+                                        <td>50000</td>
+                                        <td>33333</td>
+                                        <td>25000</td>
+                                        <td>20000</td>
+                                        <td>16666</td>
+                                        <td>12500</td>
+                                        <td>10000</td>
+                                        <td>8333</td>
+                                        <td>5000</td>
+                                        <td>4166</td>
+                                        <td>2500</td>
+                                        <td>1666</td>
+                                        <td>1000</td>
+                                        <td>833</td>
+                                        <td>500</td>
+                                    </tr>
+                                    <tr>
+                                        <td>27</td>
+                                        <td>833333</td>
+                                        <td>500000</td>
+                                        <td>416666</td>
+                                        <td>250000</td>
+                                        <td>166666</td>
+                                        <td>125000</td>
+                                        <td>100000</td>
+                                        <td>83333</td>
+                                        <td>62500</td>
+                                        <td>50000</td>
+                                        <td>41666</td>
+                                        <td>25000</td>
+                                        <td>20833</td>
+                                        <td>12500</td>
+                                        <td>8333</td>
+                                        <td>5000</td>
+                                        <td>4166</td>
+                                        <td>2500</td>
+                                    </tr>
+                                    <tr>
+                                        <td>29</td>
+                                        <td>3333333</td>
+                                        <td>2000000</td>
+                                        <td>1666666</td>
+                                        <td>1000000</td>
+                                        <td>666666</td>
+                                        <td>500000</td>
+                                        <td>400000</td>
+                                        <td>333333</td>
+                                        <td>250000</td>
+                                        <td>200000</td>
+                                        <td>166666</td>
+                                        <td>100000</td>
+                                        <td>83333</td>
+                                        <td>50000</td>
+                                        <td>33333</td>
+                                        <td>20000</td>
+                                        <td>16666</td>
+                                        <td>10000</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="lv_adapterTable">
+                        <div class="viscosity-table">
+                            <h3><i class="fas fa-table"></i> LV型粘度计配小量适配器量程数据 (cP)</h3>
+                            <table id="lvAdapterViscosityTable">
+                                <thead>
+                                    <tr>
+                                        <th>转子</th>
+                                        <th>0.3</th>
+                                        <th>0.5</th>
+                                        <th>0.6</th>
+                                        <th>1.0</th>
+                                        <th>1.5</th>
+                                        <th>2.0</th>
+                                        <th>2.5</th>
+                                        <th>3.0</th>
+                                        <th>4.0</th>
+                                        <th>5.0</th>
+                                        <th>6.0</th>
+                                        <th>10.0</th>
+                                        <th>12.0</th>
+                                        <th>20.0</th>
+                                        <th>30.0</th>
+                                        <th>50.0</th>
+                                        <th>60.0</th>
+                                        <th>100.0</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>34</td>
+                                        <td>200000</td>
+                                        <td>120000</td>
+                                        <td>100000</td>
+                                        <td>60000</td>
+                                        <td>40000</td>
+                                        <td>30000</td>
+                                        <td>24000</td>
+                                        <td>20000</td>
+                                        <td>15000</td>
+                                        <td>12000</td>
+                                        <td>10000</td>
+                                        <td>6000</td>
+                                        <td>5000</td>
+                                        <td>3000</td>
+                                        <td>2000</td>
+                                        <td>1200</td>
+                                        <td>1000</td>
+                                        <td>600</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+        
+        <footer>
+            <p>粘度测量转子与转速推荐工具 | 基于LV型、RV型和LV型配小量适配器粘度计规格设计 | 作者：gsg</p>
+        </footer>
+    </div>
+    
+    <script>
+        // 粘度计数据
+        const viscosityData = {
+            lv: {
+                "61": [20000, 12000, 10000, 6000, 4000, 3000, 2400, 2000, 1500, 1200, 1000, 600, 500, 300, 200, 120, 100, 60],
+                "62": [100000, 60000, 50000, 30000, 20000, 15000, 12000, 10000, 7500, 6000, 5000, 3000, 2500, 1500, 1000, 600, 500, 300],
+                "63": [300000, 240000, 200000, 120000, 80000, 60000, 48000, 40000, 30000, 24000, 20000, 12000, 10000, 6000, 4000, 2400, 2000, 1200],
+                "64": [2000000, 1200000, 1000000, 600000, 400000, 300000, 240000, 200000, 150000, 120000, 100000, 60000, 50000, 30000, 20000, 12000, 10000, 6000]
+            },
+            rv: {
+                "21": [166666, 100000, 83333, 50000, 33333, 25000, 20000, 16666, 12500, 10000, 8333, 5000, 4166, 2500, 1666, 1000, 833, 500],
+                "27": [833333, 500000, 416666, 250000, 166666, 125000, 100000, 83333, 62500, 50000, 41666, 25000, 20833, 12500, 8333, 5000, 4166, 2500],
+                "29": [3333333, 2000000, 1666666, 1000000, 666666, 500000, 400000, 333333, 250000, 200000, 166666, 100000, 83333, 50000, 33333, 20000, 16666, 10000]
+            },
+            lv_adapter: {
+                "34": [200000, 120000, 100000, 60000, 40000, 30000, 24000, 20000, 15000, 12000, 10000, 6000, 5000, 3000, 2000, 1200, 1000, 600]
+            }
+        };
+        
+        // 转速列表
+        const rpmList = [0.3, 0.5, 0.6, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 10.0, 12.0, 20.0, 30.0, 50.0, 60.0, 100.0];
+
+        // DOM元素
+        const calculateBtn = document.getElementById('calculateBtn');
+        const viscosityInput = document.getElementById('viscosity');
+        const torqueMinInput = document.getElementById('torqueMin');
+        const torqueMaxInput = document.getElementById('torqueMax');
+        const viscometerTypeSelect = document.getElementById('viscometerType');
+        const rangeResult = document.getElementById('rangeResult');
+        
+        // 初始化标签切换
+        function initTabs() {
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    // 移除所有活动状态
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    
+                    // 添加当前活动状态
+                    tab.classList.add('active');
+                    const tabId = tab.getAttribute('data-tab');
+                    document.getElementById(`${tabId}Table`).classList.add('active');
+                });
+            });
+        }
+        
+        // 输入验证
+        function validateInputs() {
+            let isValid = true;
+            const viscosity = parseFloat(viscosityInput.value);
+            const torqueMin = parseFloat(torqueMinInput.value);
+            const torqueMax = parseFloat(torqueMaxInput.value);
+            
+            // 重置错误状态
+            document.querySelectorAll('.error-message').forEach(el => el.classList.remove('show'));
+            document.querySelectorAll('input').forEach(el => el.classList.remove('error'));
+            
+            // 验证粘度值
+            if (isNaN(viscosity) || viscosity <= 0) {
+                viscosityInput.classList.add('error');
+                document.getElementById('viscosityError').classList.add('show');
+                isValid = false;
+            }
+            
+            // 验证扭矩最小值
+            if (isNaN(torqueMin) || torqueMin < 0 || torqueMin > 100) {
+                torqueMinInput.classList.add('error');
+                document.getElementById('torqueMinError').classList.add('show');
+                isValid = false;
+            }
+            
+            // 验证扭矩最大值
+            if (isNaN(torqueMax) || torqueMax < 0 || torqueMax > 100) {
+                torqueMaxInput.classList.add('error');
+                document.getElementById('torqueMaxError').classList.add('show');
+                isValid = false;
+            }
+            
+            // 验证扭矩范围
+            if (torqueMin >= torqueMax) {
+                document.getElementById('torqueRangeError').classList.add('show');
+                isValid = false;
+            }
+            
+            return isValid;
+        }
+        
+        // 计算粘度量程范围
+        function calculateRange() {
+            // 验证输入
+            if (!validateInputs()) return;
+            
+            // 显示加载状态
+            calculateBtn.classList.add('loading');
+            calculateBtn.innerHTML = '<i class="fas fa-spinner"></i> 计算中...';
+            
+            // 短暂延迟模拟计算过程，提升用户体验
+            setTimeout(() => {
+                const viscosity = parseFloat(viscosityInput.value);
+                const torqueMin = parseFloat(torqueMinInput.value);
+                const torqueMax = parseFloat(torqueMaxInput.value);
+                const viscometerType = viscometerTypeSelect.value;
+                
+                // 计算粘度量程范围
+                const minRange = viscosity / (torqueMax / 100);
+                const maxRange = viscosity / (torqueMin / 100);
+                
+                // 更新结果显示并添加动画效果
+                rangeResult.textContent = `${minRange.toFixed(2)} - ${maxRange.toFixed(2)} cP`;
+                rangeResult.classList.add('highlight');
+                setTimeout(() => rangeResult.classList.remove('highlight'), 1500);
+                
+                // 更新推荐表和高亮
+                updateRecommendations(minRange, maxRange, viscometerType);
+                highlightCells(minRange, maxRange, viscometerType);
+                
+                // 恢复按钮状态
+                calculateBtn.classList.remove('loading');
+                calculateBtn.innerHTML = '<i class="fas fa-calculator"></i> 计算粘度量程并推荐';
+            }, 600);
+        }
+        
+        // 更新推荐表
+        function updateRecommendations(minRange, maxRange, viscometerType) {
+            const tableBody = document.querySelector('#recommendationTable tbody');
+            tableBody.innerHTML = '';
+            
+            // 收集所有符合范围的值
+            const recommendations = [];
+            const viscosityValue = parseFloat(viscosityInput.value);
+            
+            // 处理LV型粘度计
+            if (viscometerType === 'all' || viscometerType === 'lv') {
+                for (const [rotor, values] of Object.entries(viscosityData.lv)) {
+                    values.forEach((value, index) => {
+                        if (value >= minRange && value <= maxRange) {
+                            const rpm = rpmList[index];
+                            // 计算扭矩百分比
+                            const torque = (viscosityValue / value * 100).toFixed(1);
+                            
+                            recommendations.push({
+                                type: 'LV型',
+                                rotor,
+                                rpm,
+                                range: value,
+                                torque,
+                                torqueVal: parseFloat(torque) // 用于排序
+                            });
+                        }
+                    });
+                }
+            }
+            
+            // 处理RV型粘度计
+            if (viscometerType === 'all' || viscometerType === 'rv') {
+                for (const [rotor, values] of Object.entries(viscosityData.rv)) {
+                    values.forEach((value, index) => {
+                        if (value >= minRange && value <= maxRange) {
+                            const rpm = rpmList[index];
+                            // 计算扭矩百分比
+                            const torque = (viscosityValue / value * 100).toFixed(1);
+                            
+                            recommendations.push({
+                                type: 'RV型',
+                                rotor,
+                                rpm,
+                                range: value,
+                                torque,
+                                torqueVal: parseFloat(torque)
+                            });
+                        }
+                    });
+                }
+            }
+            
+            // 处理LV型配小量适配器
+            if (viscometerType === 'all' || viscometerType === 'lv_adapter') {
+                for (const [rotor, values] of Object.entries(viscosityData.lv_adapter)) {
+                    values.forEach((value, index) => {
+                        if (value >= minRange && value <= maxRange) {
+                            const rpm = rpmList[index];
+                            // 计算扭矩百分比
+                            const torque = (viscosityValue / value * 100).toFixed(1);
+                            
+                            recommendations.push({
+                                type: 'LV型配小量适配器',
+                                rotor,
+                                rpm,
+                                range: value,
+                                torque,
+                                torqueVal: parseFloat(torque)
+                            });
+                        }
+                    });
+                }
+            }
+            
+            // 按扭矩值排序（最佳范围中间值优先）
+            const idealTorque = (parseFloat(torqueMinInput.value) + parseFloat(torqueMaxInput.value)) / 2;
+            recommendations.sort((a, b) => {
+                const aDiff = Math.abs(a.torqueVal - idealTorque);
+                const bDiff = Math.abs(b.torqueVal - idealTorque);
+                return aDiff - bDiff;
+            });
+            
+            // 添加到表格
+            recommendations.forEach((item, index) => {
+                const row = document.createElement('tr');
+                if (index === 0) row.classList.add('best-choice');
+                
+                row.innerHTML = `
+                    <td>${item.type}</td>
+                    <td>${item.rotor}</td>
+                    <td>${item.rpm}</td>
+                    <td>${item.range}</td>
+                    <td>${item.torque}</td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+            
+            // 如果没有推荐结果
+            if (recommendations.length === 0) {
+                const row = document.createElement('tr');
+                row.innerHTML = `<td colspan="5" style="padding: 20px;">没有找到符合条件的转子与转速组合，请调整参数范围</td>`;
+                tableBody.appendChild(row);
+            }
+        }
+        
+        // 高亮显示符合条件的单元格
+        function highlightCells(minRange, maxRange, viscometerType) {
+            // 清除之前的高亮
+            document.querySelectorAll('td.highlight').forEach(cell => {
+                cell.classList.remove('highlight');
+            });
+            
+            // 高亮LV型表格
+            if (viscometerType === 'all' || viscometerType === 'lv') {
+                highlightTableCells('lvViscosityTable', viscosityData.lv, minRange, maxRange);
+            }
+            
+            // 高亮RV型表格
+            if (viscometerType === 'all' || viscometerType === 'rv') {
+                highlightTableCells('rvViscosityTable', viscosityData.rv, minRange, maxRange);
+            }
+            
+            // 高亮LV型配小量适配器表格
+            if (viscometerType === 'all' || viscometerType === 'lv_adapter') {
+                highlightTableCells('lvAdapterViscosityTable', viscosityData.lv_adapter, minRange, maxRange);
+            }
+        }
+        
+        // 高亮指定表格中符合条件的单元格
+        function highlightTableCells(tableId, data, minRange, maxRange) {
+            const table = document.getElementById(tableId);
+            const rows = table.querySelectorAll('tbody tr');
+            
+            rows.forEach((row, rowIndex) => {
+                const cells = row.querySelectorAll('td');
+                // 跳过转子编号列
+                for (let i = 1; i < cells.length; i++) {
+                    const rotor = cells[0].textContent;
+                    const value = data[rotor] ? data[rotor][i - 1] : null;
+                    
+                    if (value && value >= minRange && value <= maxRange) {
+                        cells[i].classList.add('highlight');
+                    }
+                }
+            });
+        }
+        
+        // 初始化事件监听
+        function initEventListeners() {
+            // 计算按钮点击事件
+            calculateBtn.addEventListener('click', calculateRange);
+            
+            // 输入框回车键触发计算
+            [viscosityInput, torqueMinInput, torqueMaxInput, viscometerTypeSelect].forEach(el => {
+                el.addEventListener('keyup', (e) => {
+                    if (e.key === 'Enter') {
+                        calculateRange();
+                    }
+                });
+            });
+            
+            // 输入实时验证
+            [viscosityInput, torqueMinInput, torqueMaxInput].forEach(el => {
+                el.addEventListener('blur', validateInputs);
+            });
+        }
+        
+        // 初始化页面
+        function init() {
+            initTabs();
+            initEventListeners();
+            // 初始计算
+            calculateRange();
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
